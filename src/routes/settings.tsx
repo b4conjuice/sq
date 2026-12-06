@@ -20,7 +20,8 @@ export const Route = createFileRoute('/settings')({
 function RouteComponent() {
   const { members, overwriteMembers } = useMembers()
   const { squads, overwriteSquads } = useSquads()
-  const { favoriteSquads, overwriteFavoriteSquads } = useFavoriteSquads()
+  const { favoriteSquads, overwriteFavoriteSquads, pruneFavoriteSquads } =
+    useFavoriteSquads()
   return (
     <>
       <main className='flex grow flex-col gap-6 p-4'>
@@ -41,6 +42,7 @@ function RouteComponent() {
             validate={isSquadList}
             setObject={(newSquads: Squad[]) => {
               overwriteSquads(newSquads)
+              pruneFavoriteSquads(newSquads.map(squad => squad.name))
             }}
           />
         </section>

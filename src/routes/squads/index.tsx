@@ -27,7 +27,8 @@ export const Route = createFileRoute('/squads/')({
 function RouteComponent() {
   const navigate = useNavigate()
   const { squads, saveSquad, deleteSquadByIndex } = useSquads()
-  const { isFavoriteSquad, toggleFavoriteSquad } = useFavoriteSquads()
+  const { isFavoriteSquad, toggleFavoriteSquad, removeFavoriteSquad } =
+    useFavoriteSquads()
   const sortedSquads = squads
     .map((squad, index) => ({ squad, index }))
     .sort(
@@ -183,6 +184,7 @@ function RouteComponent() {
           setIsOpen={setIsConfirmModalOpen}
           action={() => {
             deleteSquadByIndex(squadToBeDeletedIndex)
+            removeFavoriteSquad(squadToBeDeleted.name)
             setSquadToBeDeletedIndex(null)
           }}
         >

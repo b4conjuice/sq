@@ -29,10 +29,34 @@ export function useFavoriteSquads() {
         : [...prev, squadName]
     )
   }
+  const renameFavoriteSquad = (oldName: string, newName: string) => {
+    if (oldName === newName || !favoriteSquads.includes(oldName)) {
+      return
+    }
+    setFavoriteSquads(prev => [
+      ...new Set(prev.map(name => (name === oldName ? newName : name))),
+    ])
+  }
+  const removeFavoriteSquad = (squadName: string) => {
+    if (!favoriteSquads.includes(squadName)) {
+      return
+    }
+    setFavoriteSquads(prev => prev.filter(name => name !== squadName))
+  }
+  const pruneFavoriteSquads = (squadNames: string[]) => {
+    const pruned = favoriteSquads.filter(name => squadNames.includes(name))
+    if (pruned.length === favoriteSquads.length) {
+      return
+    }
+    setFavoriteSquads(pruned)
+  }
   return {
     favoriteSquads,
     overwriteFavoriteSquads,
     isFavoriteSquad,
     toggleFavoriteSquad,
+    renameFavoriteSquad,
+    removeFavoriteSquad,
+    pruneFavoriteSquads,
   }
 }
