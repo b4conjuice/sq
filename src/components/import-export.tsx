@@ -4,6 +4,7 @@ import {
   ArrowDownTrayIcon,
   CheckIcon,
   DocumentDuplicateIcon,
+  XMarkIcon,
 } from '@heroicons/react/20/solid'
 
 const textareaClassName =
@@ -12,13 +13,16 @@ const textareaClassName =
 export default function ImportExport<T>({
   object,
   setObject,
+  validate,
 }: {
   object?: T
   setObject: Dispatch<SetStateAction<T>> | ((newObject: T) => void)
+  validate?: (value: unknown) => value is T
 }) {
   const [importText, setImportText] = useState('')
   const [hasCopied, setHasCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pendingImport, setPendingImport] = useState<{ value: T } | null>(null)
   const copyExport = async () => {
     if (object === undefined) {
       return
@@ -33,14 +37,30 @@ export default function ImportExport<T>({
     }
   }
   const importObject = () => {
+    let parsed: unknown
     try {
-      const newObject = JSON.parse(importText) as T
-      setObject(newObject)
-      setImportText('')
-      setError(null)
+      parsed = JSON.parse(importText)
     } catch {
       setError('invalid json')
+      setPendingImport(null)
+      return
     }
+    if (validate !== undefined && !validate(parsed)) {
+      setError('invalid data')
+      setPendingImport(null)
+      return
+    }
+    setError(null)
+    setPendingImport({ value: parsed as T })
+  }
+  const confirmImport = () => {
+    if (pendingImport === null) {
+      return
+    }
+    setObject(pendingImport.value)
+    setPendingImport(null)
+    setImportText('')
+    setError(null)
   }
   return (
     <>
@@ -48,7 +68,7 @@ export default function ImportExport<T>({
         <>
           <textarea
             className={textareaClassName}
-            defaultValue={JSON.stringify(object, null, 2)}
+            value={JSON.stringify(object, null, 2)}
             readOnly
           />
           <button
@@ -76,17 +96,42 @@ export default function ImportExport<T>({
         value={importText}
         onChange={event => {
           setImportText(event.target.value)
+          setPendingImport(null)
         }}
       />
       {error && <p className='text-sm text-red-500'>{error}</p>}
-      <button
-        className='text-cb-yellow hover:text-cb-yellow/75 flex items-center gap-2 disabled:pointer-events-none disabled:opacity-25'
-        type='button'
-        onClick={importObject}
-        disabled={importText.trim() === ''}
-      >
-        <ArrowDownTrayIcon className='h-6 w-6' /> import
-      </button>
+      {pendingImport === null ? (
+        <button
+          className='text-cb-yellow hover:text-cb-yellow/75 flex items-center gap-2 disabled:pointer-events-none disabled:opacity-25'
+          type='button'
+          onClick={importObject}
+          disabled={importText.trim() === ''}
+        >
+          <ArrowDownTrayIcon className='h-6 w-6' /> import
+        </button>
+      ) : (
+        <div className='flex items-center gap-4'>
+          <p>replace existing data?</p>
+          <button
+            className='flex items-center gap-2 text-green-700 hover:text-green-700/75'
+            type='button'
+            aria-label='confirm import'
+            onClick={confirmImport}
+          >
+            <CheckIcon className='h-6 w-6' /> confirm
+          </button>
+          <button
+            className='flex items-center gap-2 text-red-700 hover:text-red-700/75'
+            type='button'
+            aria-label='cancel import'
+            onClick={() => {
+              setPendingImport(null)
+            }}
+          >
+            <XMarkIcon className='h-6 w-6' /> cancel
+          </button>
+        </div>
+      )}
     </>
   )
 }

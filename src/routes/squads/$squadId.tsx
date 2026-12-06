@@ -14,7 +14,7 @@ import { useNavigateCommands } from '@/components/navigate-command-palette-provi
 import NewMemberForm from '@/components/new-member-form'
 import PageFooter from '@/components/page-footer'
 import type { Squad } from '@/lib/use-squads'
-import { getSquads, useSquads } from '@/lib/use-squads'
+import { getSquads, isSquad, useSquads } from '@/lib/use-squads'
 import { useMembers } from '@/lib/use-members'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -201,6 +201,7 @@ function RouteComponent() {
       <PageFooter>
         <ImportExportModal
           object={squad}
+          validate={isSquad}
           setObject={(importedSquad: Squad) => {
             saveSquad({ squad: importedSquad, index: squadIndex })
           }}

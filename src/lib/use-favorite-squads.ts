@@ -4,6 +4,10 @@ const FAVORITE_SQUADS_STORAGE_KEY = 'sq-favorite-squads'
 
 const defaultFavoriteSquads: string[] = []
 
+export function isFavoriteSquads(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === 'string')
+}
+
 export function getFavoriteSquads(): string[] {
   return readLocalStorage(FAVORITE_SQUADS_STORAGE_KEY, defaultFavoriteSquads)
 }

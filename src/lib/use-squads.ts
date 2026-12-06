@@ -1,9 +1,27 @@
 import { readLocalStorage, useLocalStorage } from '@/lib/use-local-storage'
+import { isMember } from '@/lib/use-members'
 import type { Member } from '@/lib/use-members'
 
 export type Squad = {
   name: string
   members: Member[]
+}
+
+export function isSquad(value: unknown): value is Squad {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false
+  }
+  const squad = value as Partial<Squad>
+  return (
+    typeof squad.name === 'string' &&
+    squad.name.trim() !== '' &&
+    Array.isArray(squad.members) &&
+    squad.members.every(isMember)
+  )
+}
+
+export function isSquadList(value: unknown): value is Squad[] {
+  return Array.isArray(value) && value.every(isSquad)
 }
 
 const defaultSquads: Squad[] = []

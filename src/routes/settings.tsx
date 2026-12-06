@@ -3,10 +3,10 @@ import { createFileRoute } from '@tanstack/react-router'
 import ImportExport from '@/components/import-export'
 import PageFooter from '@/components/page-footer'
 import type { Member } from '@/lib/use-members'
-import { useMembers } from '@/lib/use-members'
+import { isMemberList, useMembers } from '@/lib/use-members'
 import type { Squad } from '@/lib/use-squads'
-import { useSquads } from '@/lib/use-squads'
-import { useFavoriteSquads } from '@/lib/use-favorite-squads'
+import { isSquadList, useSquads } from '@/lib/use-squads'
+import { isFavoriteSquads, useFavoriteSquads } from '@/lib/use-favorite-squads'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
 export const Route = createFileRoute('/settings')({
@@ -28,6 +28,7 @@ function RouteComponent() {
           <h2>members</h2>
           <ImportExport
             object={members}
+            validate={isMemberList}
             setObject={(newMembers: Member[]) => {
               overwriteMembers(newMembers)
             }}
@@ -37,6 +38,7 @@ function RouteComponent() {
           <h2>squads</h2>
           <ImportExport
             object={squads}
+            validate={isSquadList}
             setObject={(newSquads: Squad[]) => {
               overwriteSquads(newSquads)
             }}
@@ -46,6 +48,7 @@ function RouteComponent() {
           <h2>favorite squads</h2>
           <ImportExport
             object={favoriteSquads}
+            validate={isFavoriteSquads}
             setObject={(newFavoriteSquads: string[]) => {
               overwriteFavoriteSquads(newFavoriteSquads)
             }}

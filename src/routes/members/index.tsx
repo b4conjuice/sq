@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { PlusIcon } from '@heroicons/react/20/solid'
@@ -45,7 +45,7 @@ const MEMBER_SEARCH_OPTIONS = {
 
 function RouteComponent() {
   const { q } = Route.useSearch()
-  const query = q ?? ''
+  const search = q ?? ''
   const navigate = routeApi.useNavigate()
   const { members, saveMember } = useMembers()
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false)
@@ -83,17 +83,17 @@ function RouteComponent() {
     setIsAddMemberModalOpen(true)
   })
 
-  const { search, setSearch, results } = useSearch({
-    initialSearch: query,
+  const { results } = useSearch({
+    search,
     list: members,
     options: MEMBER_SEARCH_OPTIONS,
   })
-
-  useEffect(() => {
+  const setSearch = (value: string) => {
     navigate({
-      search: { q: search || undefined },
+      search: { q: value || undefined },
+      replace: true,
     })
-  }, [search, navigate])
+  }
 
   const roles = [...new Set(members.flatMap(member => member.roles))]
   const allRoleTags = [...roles, 'no-role']

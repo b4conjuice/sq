@@ -15,7 +15,7 @@ import Modal from '@/components/modal'
 import { useNavigateCommands } from '@/components/navigate-command-palette-provider'
 import PageFooter from '@/components/page-footer'
 import type { Member } from '@/lib/use-members'
-import { getMembers, useMembers } from '@/lib/use-members'
+import { getMembers, isMember, useMembers } from '@/lib/use-members'
 import { createSquad, useSquads } from '@/lib/use-squads'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -358,6 +358,7 @@ function RouteComponent() {
       <PageFooter>
         <ImportExportModal
           object={member}
+          validate={isMember}
           setObject={(importedMember: Member) => {
             setNewMember(importedMember)
             saveMember({ member: importedMember, index: memberIndex })

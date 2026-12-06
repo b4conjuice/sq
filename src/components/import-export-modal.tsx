@@ -8,9 +8,11 @@ import Modal from '@/components/modal'
 export default function ImportExportModal<T>({
   object,
   setObject,
+  validate,
 }: {
   object?: T
   setObject: Dispatch<SetStateAction<T>> | ((newObject: T) => void)
+  validate?: (value: unknown) => value is T
 }) {
   const [isOpen, setIsOpen] = useState(false)
   return (
@@ -26,7 +28,11 @@ export default function ImportExportModal<T>({
         <ArrowUpTrayIcon className='h-6 w-6' />
       </button>
       <Modal title='import / export' isOpen={isOpen} setIsOpen={setIsOpen}>
-        <ImportExport object={object} setObject={setObject} />
+        <ImportExport
+          object={object}
+          setObject={setObject}
+          validate={validate}
+        />
       </Modal>
     </>
   )
