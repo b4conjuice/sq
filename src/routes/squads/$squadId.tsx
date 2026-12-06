@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import CommandPalette from '@/components/command-palette'
+import ImportExportModal from '@/components/import-export-modal'
 import {
   ArrowDownOnSquareIcon,
   PencilSquareIcon,
@@ -197,7 +198,14 @@ function RouteComponent() {
           </ul>
         )}
       </main>
-      <PageFooter />
+      <PageFooter>
+        <ImportExportModal
+          object={squad}
+          setObject={(importedSquad: Squad) => {
+            saveSquad({ squad: importedSquad, index: squadIndex })
+          }}
+        />
+      </PageFooter>
       <CommandPalette
         placeholder='squad actions'
         commands={[

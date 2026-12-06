@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as MembersIndexRouteImport } from './routes/members/index'
 import { Route as MembersMemberIdRouteImport } from './routes/members/$memberId'
 import { Route as SquadsIndexRouteImport } from './routes/squads/index'
@@ -18,6 +19,11 @@ import { Route as SquadsSquadIdRouteImport } from './routes/squads/$squadId'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembersIndexRoute = MembersIndexRouteImport.update({
@@ -43,6 +49,7 @@ const SquadsSquadIdRoute = SquadsSquadIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/members/$memberId': typeof MembersMemberIdRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/members/': typeof MembersIndexRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/members/$memberId': typeof MembersMemberIdRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/members': typeof MembersIndexRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
   '/members/$memberId': typeof MembersMemberIdRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/members/': typeof MembersIndexRoute
@@ -66,12 +75,24 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/members/$memberId' | '/squads/$squadId' | '/members/' | '/squads/'
+    | '/'
+    | '/settings'
+    | '/members/$memberId'
+    | '/squads/$squadId'
+    | '/members/'
+    | '/squads/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/members/$memberId' | '/squads/$squadId' | '/members' | '/squads'
+  to:
+    | '/'
+    | '/settings'
+    | '/members/$memberId'
+    | '/squads/$squadId'
+    | '/members'
+    | '/squads'
   id:
     | '__root__'
     | '/'
+    | '/settings'
     | '/members/$memberId'
     | '/squads/$squadId'
     | '/members/'
@@ -80,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SettingsRoute: typeof SettingsRoute
   MembersMemberIdRoute: typeof MembersMemberIdRoute
   SquadsSquadIdRoute: typeof SquadsSquadIdRoute
   MembersIndexRoute: typeof MembersIndexRoute
@@ -93,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/members/': {
@@ -128,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SettingsRoute: SettingsRoute,
   MembersMemberIdRoute: MembersMemberIdRoute,
   SquadsSquadIdRoute: SquadsSquadIdRoute,
   MembersIndexRoute: MembersIndexRoute,

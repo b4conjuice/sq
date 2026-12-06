@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react'
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, createFileRoute, getRouteApi } from '@tanstack/react-router'
 import { useHotkey } from '@tanstack/react-hotkeys'
+import { PlusIcon } from '@heroicons/react/20/solid'
 
 import CommandPalette from '@/components/command-palette'
-import { PlusIcon } from '@heroicons/react/20/solid'
 import NewMemberModal from '@/components/new-member-modal'
 import { useNavigateCommands } from '@/components/navigate-command-palette-provider'
 import PageFooter from '@/components/page-footer'
+import type { Member } from '@/lib/use-members'
 import { useMembers } from '@/lib/use-members'
+import { useLocalStorage } from '@/lib/use-local-storage'
+import useSearch from '@/lib/use-search'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
 const inputClassName =
@@ -16,18 +19,44 @@ const inputClassName =
 export const Route = createFileRoute('/members/')({
   component: RouteComponent,
   ssr: false,
+  validateSearch: (search: Record<string, string>) => {
+    return {
+      q: search.q ? String(search.q) : undefined,
+    }
+  },
   head: () => ({
     meta: [{ title: `members - ${DEFAULT_TITLE}` }],
   }),
 })
 
+const routeApi = getRouteApi('/members/')
+
+const MEMBER_SEARCH_OPTIONS = {
+  keys: [
+    { name: 'name' as const, weight: 2 },
+    { name: 'nickname' as const, weight: 1 },
+    { name: 'roles' as const, weight: 1 },
+    { name: 'tags' as const, weight: 1 },
+  ],
+  includeScore: true,
+  ignoreLocation: true,
+  threshold: 0.4,
+}
+
 function RouteComponent() {
-  const navigate = useNavigate()
+  const { q } = Route.useSearch()
+  const query = q ?? ''
+  const navigate = routeApi.useNavigate()
   const { members, saveMember } = useMembers()
-  const [search, setSearch] = useState('')
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false)
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([])
-  const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [selectedRoles, setSelectedRoles] = useLocalStorage<string[]>(
+    'sq-members-selected-roles',
+    []
+  )
+  const [selectedTags, setSelectedTags] = useLocalStorage<string[]>(
+    'sq-members-selected-tags',
+    []
+  )
   const navigateCommands = useMemo(
     () =>
       members.map((member, index) => ({
@@ -54,23 +83,24 @@ function RouteComponent() {
     setIsAddMemberModalOpen(true)
   })
 
+  const { search, setSearch, results } = useSearch({
+    initialSearch: query,
+    list: members,
+    options: MEMBER_SEARCH_OPTIONS,
+  })
+
+  useEffect(() => {
+    navigate({
+      search: { q: search || undefined },
+    })
+  }, [search, navigate])
+
   const roles = [...new Set(members.flatMap(member => member.roles))]
   const allRoleTags = [...roles, 'no-role']
   const tags = [...new Set(members.flatMap(member => member.tags))]
   const allTagTags = [...tags, 'no-tag']
 
-  const query = search.trim().toLowerCase()
-  const filteredMembers = members
-    .filter(member =>
-      query === ''
-        ? true
-        : [
-            member.name,
-            member.nickname ?? '',
-            ...member.roles,
-            ...member.tags,
-          ].some(value => value.toLowerCase().includes(query))
-    )
+  const filteredMembers = results
     .filter(member =>
       selectedRoles.length === 0
         ? true
@@ -103,6 +133,11 @@ function RouteComponent() {
         ? prev.filter(currentTag => currentTag !== tag)
         : [...prev, tag]
     )
+  }
+  const clearFilters = () => {
+    setSearch('')
+    setSelectedRoles([])
+    setSelectedTags([])
   }
 
   return (
@@ -160,7 +195,7 @@ function RouteComponent() {
           </ul>
         )}
         {filteredMembers.length === 0 &&
-          (query !== '' ||
+          (search !== '' ||
             selectedRoles.length > 0 ||
             selectedTags.length > 0) && <p>no results found</p>}
         <ul className='divide-cb-dusty-blue divide-y'>
@@ -239,14 +274,10 @@ function RouteComponent() {
             subtitle: 'reset search, roles, and tags',
             keywords: ['reset'],
             disabled:
-              query === '' &&
+              search === '' &&
               selectedRoles.length === 0 &&
               selectedTags.length === 0,
-            action: () => {
-              setSearch('')
-              setSelectedRoles([])
-              setSelectedTags([])
-            },
+            action: clearFilters,
           },
         ]}
       />
@@ -254,7 +285,7 @@ function RouteComponent() {
         isOpen={isAddMemberModalOpen}
         setIsOpen={setIsAddMemberModalOpen}
         title='add member'
-        onSubmit={member => {
+        onSubmit={(member: Member) => {
           saveMember({ member })
         }}
       />
