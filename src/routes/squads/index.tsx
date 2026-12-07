@@ -6,11 +6,13 @@ import ConfirmModal from '@/components/confirm-modal'
 import {
   ArrowDownOnSquareIcon,
   PlusIcon,
+  StarIcon,
   TrashIcon,
 } from '@heroicons/react/20/solid'
 import Modal from '@/components/modal'
 import { useNavigateCommands } from '@/components/navigate-command-palette-provider'
 import PageFooter from '@/components/page-footer'
+import { useFavoriteSquads } from '@/lib/use-favorite-squads'
 import { createSquad, useSquads } from '@/lib/use-squads'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -25,6 +27,15 @@ export const Route = createFileRoute('/squads/')({
 function RouteComponent() {
   const navigate = useNavigate()
   const { squads, saveSquad, deleteSquadByIndex } = useSquads()
+  const { isFavoriteSquad, toggleFavoriteSquad, removeFavoriteSquad } =
+    useFavoriteSquads()
+  const sortedSquads = squads
+    .map((squad, index) => ({ squad, index }))
+    .sort(
+      (a, b) =>
+        Number(isFavoriteSquad(b.squad.name)) -
+        Number(isFavoriteSquad(a.squad.name))
+    )
   const [isAddSquadModalOpen, setIsAddSquadModalOpen] = useState(false)
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const [newSquadName, setNewSquadName] = useState('')
@@ -64,7 +75,7 @@ function RouteComponent() {
           <p>no squads yet</p>
         ) : (
           <ul className='divide-cb-dusty-blue divide-y'>
-            {squads.map((squad, index) => (
+            {sortedSquads.map(({ squad, index }) => (
               <li
                 key={index}
                 className='flex items-center gap-2 py-4 first:pt-0'
@@ -82,6 +93,24 @@ function RouteComponent() {
                     {squad.members.length === 1 ? 'member' : 'members'}
                   </span>
                 </Link>
+                <button
+                  className={
+                    isFavoriteSquad(squad.name)
+                      ? 'text-cb-yellow hover:text-cb-yellow/75'
+                      : 'text-cb-dusty-blue hover:text-cb-yellow/75'
+                  }
+                  type='button'
+                  aria-label={
+                    isFavoriteSquad(squad.name)
+                      ? `remove ${squad.name} from favorites`
+                      : `add ${squad.name} to favorites`
+                  }
+                  onClick={() => {
+                    toggleFavoriteSquad(squad.name)
+                  }}
+                >
+                  <StarIcon className='h-6 w-6' />
+                </button>
                 <button
                   className='text-red-700 hover:text-red-700/75 disabled:pointer-events-none disabled:opacity-25'
                   type='button'
@@ -155,6 +184,7 @@ function RouteComponent() {
           setIsOpen={setIsConfirmModalOpen}
           action={() => {
             deleteSquadByIndex(squadToBeDeletedIndex)
+            removeFavoriteSquad(squadToBeDeleted.name)
             setSquadToBeDeletedIndex(null)
           }}
         >

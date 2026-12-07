@@ -10,11 +10,12 @@ import {
   PlusIcon,
   TrashIcon,
 } from '@heroicons/react/20/solid'
+import ImportExportModal from '@/components/import-export-modal'
 import Modal from '@/components/modal'
 import { useNavigateCommands } from '@/components/navigate-command-palette-provider'
 import PageFooter from '@/components/page-footer'
 import type { Member } from '@/lib/use-members'
-import { getMembers, useMembers } from '@/lib/use-members'
+import { getMembers, isMember, useMembers } from '@/lib/use-members'
 import { createSquad, useSquads } from '@/lib/use-squads'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -354,7 +355,20 @@ function RouteComponent() {
           </ul>
         )}
       </main>
-      <PageFooter />
+      <PageFooter>
+        <ImportExportModal
+          object={member}
+          validate={isMember}
+          setObject={(importedMember: Member) => {
+            setNewMember(importedMember)
+            saveMember({ member: importedMember, index: memberIndex })
+            updateMemberInSquads({
+              memberName: member.name,
+              member: importedMember,
+            })
+          }}
+        />
+      </PageFooter>
       <CommandPalette
         placeholder='member actions'
         afterClose={() => {
@@ -511,7 +525,7 @@ function RouteComponent() {
         action={() => {
           deleteMemberByIndex(memberIndex)
           removeMemberFromAllSquads({ memberName: name })
-          navigate({ to: '/members' })
+          navigate({ to: '/members', search: { q: undefined } })
         }}
       >
         delete {name}?

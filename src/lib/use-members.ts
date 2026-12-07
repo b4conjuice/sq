@@ -7,6 +7,26 @@ export type Member = {
   tags: string[]
 }
 
+export function isMember(value: unknown): value is Member {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false
+  }
+  const member = value as Partial<Member>
+  return (
+    typeof member.name === 'string' &&
+    member.name.trim() !== '' &&
+    (member.nickname === undefined || typeof member.nickname === 'string') &&
+    Array.isArray(member.roles) &&
+    member.roles.every(role => typeof role === 'string') &&
+    Array.isArray(member.tags) &&
+    member.tags.every(tag => typeof tag === 'string')
+  )
+}
+
+export function isMemberList(value: unknown): value is Member[] {
+  return Array.isArray(value) && value.every(isMember)
+}
+
 const defaultMembers: Member[] = [
   {
     name: 'Ada Lovelace',

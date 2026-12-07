@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import CommandPalette from '@/components/command-palette'
+import ImportExportModal from '@/components/import-export-modal'
 import {
   ArrowDownOnSquareIcon,
   PencilSquareIcon,
@@ -13,7 +14,8 @@ import { useNavigateCommands } from '@/components/navigate-command-palette-provi
 import NewMemberForm from '@/components/new-member-form'
 import PageFooter from '@/components/page-footer'
 import type { Squad } from '@/lib/use-squads'
-import { getSquads, useSquads } from '@/lib/use-squads'
+import { getSquads, isSquad, useSquads } from '@/lib/use-squads'
+import { useFavoriteSquads } from '@/lib/use-favorite-squads'
 import { useMembers } from '@/lib/use-members'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -50,6 +52,7 @@ function RouteComponent() {
   const navigate = useNavigate()
   const { squads, saveSquad, addMemberToSquad, removeMemberFromSquad } =
     useSquads()
+  const { renameFavoriteSquad } = useFavoriteSquads()
   const { members: memberList, saveMember } = useMembers()
   const [isEditNameModalOpen, setIsEditNameModalOpen] = useState(false)
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false)
@@ -197,7 +200,16 @@ function RouteComponent() {
           </ul>
         )}
       </main>
-      <PageFooter />
+      <PageFooter>
+        <ImportExportModal
+          object={squad}
+          validate={isSquad}
+          setObject={(importedSquad: Squad) => {
+            saveSquad({ squad: importedSquad, index: squadIndex })
+            renameFavoriteSquad(name, importedSquad.name)
+          }}
+        />
+      </PageFooter>
       <CommandPalette
         placeholder='squad actions'
         commands={[
@@ -293,7 +305,9 @@ function RouteComponent() {
           className='space-y-3'
           onSubmit={event => {
             event.preventDefault()
-            updateSquad({ name: newSquadName.trim() })
+            const trimmedName = newSquadName.trim()
+            updateSquad({ name: trimmedName })
+            renameFavoriteSquad(name, trimmedName)
             setIsEditNameModalOpen(false)
           }}
         >

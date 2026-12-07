@@ -7,6 +7,7 @@ import appCss from '../styles.css?url'
 
 // import type { TRPCRouter } from '@/integrations/trpc/router'
 // import type { TRPCOptionsProxy } from '@trpc/tanstack-react-query'
+import NotFound from '@/components/not-found'
 import Shell from '@/components/shell'
 
 // interface MyRouterContext {
@@ -40,4 +41,5 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: Shell,
+  notFoundComponent: NotFound,
 })

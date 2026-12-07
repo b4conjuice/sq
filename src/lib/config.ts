@@ -11,4 +11,8 @@ export const nav = [
     href: '/members',
     text: 'members',
   },
+  {
+    href: '/settings',
+    text: 'settings',
+  },
 ] as const
