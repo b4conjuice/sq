@@ -90,7 +90,6 @@ export default function ImportExport<T>({
         </>
       )}
       <textarea
-        autoFocus
         className={textareaClassName}
         placeholder='paste json'
         value={importText}
