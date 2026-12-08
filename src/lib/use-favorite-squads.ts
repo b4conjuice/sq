@@ -9,13 +9,18 @@ export function isFavoriteSquads(value: unknown): value is string[] {
 }
 
 export function getFavoriteSquads(): string[] {
-  return readLocalStorage(FAVORITE_SQUADS_STORAGE_KEY, defaultFavoriteSquads)
+  const stored = readLocalStorage<unknown>(
+    FAVORITE_SQUADS_STORAGE_KEY,
+    defaultFavoriteSquads
+  )
+  return isFavoriteSquads(stored) ? stored : defaultFavoriteSquads
 }
 
 export function useFavoriteSquads() {
   const [favoriteSquads, setFavoriteSquads] = useLocalStorage<string[]>(
     FAVORITE_SQUADS_STORAGE_KEY,
-    defaultFavoriteSquads
+    defaultFavoriteSquads,
+    isFavoriteSquads
   )
   const overwriteFavoriteSquads = (newFavoriteSquads: string[]) => {
     setFavoriteSquads(newFavoriteSquads)

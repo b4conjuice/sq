@@ -29,7 +29,8 @@ const defaultSquads: Squad[] = []
 const SQUADS_STORAGE_KEY = 'sq-squads'
 
 export function getSquads(): Squad[] {
-  return readLocalStorage(SQUADS_STORAGE_KEY, defaultSquads)
+  const stored = readLocalStorage<unknown>(SQUADS_STORAGE_KEY, defaultSquads)
+  return isSquadList(stored) ? stored : defaultSquads
 }
 
 export const createSquad = (name: string): Squad => ({
@@ -40,7 +41,8 @@ export const createSquad = (name: string): Squad => ({
 export function useSquads() {
   const [squads, setSquads] = useLocalStorage<Squad[]>(
     SQUADS_STORAGE_KEY,
-    defaultSquads
+    defaultSquads,
+    isSquadList
   )
   const overwriteSquads = (newSquads: Squad[]) => {
     setSquads(newSquads)

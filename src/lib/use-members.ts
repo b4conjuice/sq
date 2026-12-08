@@ -39,13 +39,15 @@ const defaultMembers: Member[] = [
 const MEMBERS_STORAGE_KEY = 'sq-members'
 
 export function getMembers(): Member[] {
-  return readLocalStorage(MEMBERS_STORAGE_KEY, defaultMembers)
+  const stored = readLocalStorage<unknown>(MEMBERS_STORAGE_KEY, defaultMembers)
+  return isMemberList(stored) ? stored : defaultMembers
 }
 
 export function useMembers() {
   const [members, setMembers] = useLocalStorage<Member[]>(
     MEMBERS_STORAGE_KEY,
-    defaultMembers
+    defaultMembers,
+    isMemberList
   )
   const overwriteMembers = (newMembers: Member[]) => {
     setMembers(newMembers)

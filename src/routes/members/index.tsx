@@ -9,7 +9,7 @@ import { useNavigateCommands } from '@/components/navigate-command-palette-provi
 import PageFooter from '@/components/page-footer'
 import type { Member } from '@/lib/use-members'
 import { useMembers } from '@/lib/use-members'
-import { useLocalStorage } from '@/lib/use-local-storage'
+import { isStringList, useLocalStorage } from '@/lib/use-local-storage'
 import useSearch from '@/lib/use-search'
 import { DEFAULT_TITLE } from '@/routes/__root'
 
@@ -51,11 +51,13 @@ function RouteComponent() {
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false)
   const [selectedRoles, setSelectedRoles] = useLocalStorage<string[]>(
     'sq-members-selected-roles',
-    []
+    [],
+    isStringList
   )
   const [selectedTags, setSelectedTags] = useLocalStorage<string[]>(
     'sq-members-selected-tags',
-    []
+    [],
+    isStringList
   )
   const navigateCommands = useMemo(
     () =>

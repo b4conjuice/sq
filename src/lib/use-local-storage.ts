@@ -24,12 +24,26 @@ function writeLocalStorage<T>(key: string, value: T) {
   }
 }
 
+export function isStringList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === 'string')
+}
+
+export function readValidatedLocalStorage<T>(
+  key: string,
+  fallback: T,
+  validate: (value: unknown) => value is T
+): T {
+  const stored = readLocalStorage<unknown>(key, fallback)
+  return validate(stored) ? stored : fallback
+}
+
 export function useLocalStorage<T>(
   key: string,
-  initialValue: T
+  initialValue: T,
+  validate: (value: unknown) => value is T
 ): [T, Dispatch<SetStateAction<T>>] {
   const [value, setValue] = useState<T>(() =>
-    readLocalStorage(key, initialValue)
+    readValidatedLocalStorage(key, initialValue, validate)
   )
   const valueRef = useRef(value)
   const setStoredValue = useCallback<Dispatch<SetStateAction<T>>>(
